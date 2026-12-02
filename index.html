@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مولّد الرمز الشريطي للمنتج</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1b1f24;--mut:#5b6470;--br:#d5d9df;--ac:#0b6e4f;--acx:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1d2127;--tx:#eceff3;--mut:#9aa4b0;--br:#343b44;--ac:#3fbf93;--acx:#08241a}}
+:root[data-theme="dark"]{--bg:#14171b;--card:#1d2127;--tx:#eceff3;--mut:#9aa4b0;--br:#343b44;--ac:#3fbf93;--acx:#08241a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,Arial,sans-serif;padding:16px}
+.w{max-width:760px;margin:auto}
+h1{font-size:1.4rem;margin:0 0 14px}
+.c{background:var(--card);border:1px solid var(--br);border-radius:12px;padding:16px;margin-bottom:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:.9rem;color:var(--mut);margin-bottom:4px}
+input,select{width:100%;padding:9px;border:1px solid var(--br);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+button{padding:10px 16px;border:0;border-radius:8px;background:var(--ac);color:var(--acx);font:inherit;cursor:pointer;margin:12px 6px 0 0}
+button.s{background:transparent;color:var(--tx);border:1px solid var(--br)}
+.o{text-align:center;overflow-x:auto}
+canvas{max-width:100%;background:#fff;border:1px solid var(--br);border-radius:6px}
+#m{color:#b3261e;min-height:1.2em;margin-top:8px;font-size:.9rem}
+.it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--br);padding:8px 0;flex-wrap:wrap}.it button{margin:0;padding:6px 10px}
+.sheet{display:grid;gap:8px}.sheet canvas{width:100%;height:auto;border:1px dashed var(--br)}
+@media print{.sh{display:none}body.ps .sh{display:block}body.ps .c.o{display:none}}
+@media print{body{background:#fff}.c.f{display:none}h1{display:none}.c{border:0}}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>مولّد الرمز الشريطي للمنتج</h1>
+<div class="c f">
+<div class="g">
+<div><label>اسم المنتج</label><input id="nm" value="عصير برتقال"></div>
+<div><label>السعر (دج)</label><input id="pr" value="120"></div>
+<div><label>نوع الرمز</label><select id="ty"><option value="e">EAN-13 (12 أو 13 رقمًا)</option><option value="c">Code 128 (نص أو أرقام)</option></select></div>
+<div><label>القيمة</label><input id="vl" value="613123456789" dir="ltr"></div>
+<div><label>سمك الخط (1-4)</label><input id="sc" type="number" min="1" max="4" value="2"></div>
+<div><label>ارتفاع الأعمدة</label><input id="ht" type="number" min="40" max="200" value="90"></div>
+</div>
+<button id="go">إنشاء الرمز</button><button id="au" class="s">توليد رقم داخلي</button><button id="sv" class="s">حفظ المنتج في القائمة</button>
+<div id="m"></div>
+</div>
+<div class="c o"><canvas id="cv" width="300" height="150"></canvas>
+<div><button id="dl">حفظ كصورة PNG</button><button class="s" onclick="window.print()">طباعة</button></div></div>
+<div class="c f"><b>قائمة المنتجات المحفوظة</b><div id="ls"></div></div>
+<div class="c f"><b>ملصقات متعددة في صفحة واحدة</b>
+<div class="g" style="margin-top:10px"><div><label>عدد النسخ لكل منتج</label><input id="cp" type="number" min="1" max="50" value="1"></div><div><label>عدد الأعمدة</label><select id="co"><option>2</option><option selected>3</option><option>4</option></select></div></div>
+<button id="sh">بناء صفحة الملصقات</button><button id="ps" class="s">طباعة الملصقات</button><button id="ex" class="s">تصدير القائمة (JSON)</button><button id="imb" class="s">استيراد قائمة</button><input id="im" type="file" accept=".json,application/json" hidden>
+<div id="m2" style="color:var(--mut);min-height:1.2em;margin-top:8px;font-size:.9rem"></div></div>
+<div class="c sh" id="shc" hidden><div id="sheet" class="sheet"></div></div>
+</div>
+<script>
+var P="212222,222122,222221,121223,121322,131222,122213,122312,132212,221213,221312,231212,112232,122132,122231,113222,123122,123221,223211,221132,221231,213212,223112,312131,311222,321122,321221,312212,322112,322211,212123,212321,232121,111323,131123,131321,112313,132113,132311,211313,231113,231311,112133,112331,132131,113123,113321,133121,313121,211331,231131,213113,213311,213131,311123,311321,331121,312113,312311,332111,314111,221411,431111,111224,111422,121124,121421,141122,141221,112214,112412,122114,122411,142112,142211,241211,221114,413111,241112,134111,111242,121142,121241,114212,124112,124211,411212,421112,421211,212141,214121,412121,111143,111341,131141,114113,114311,411113,411311,113141,114131,311141,411131,211412,211214,211232,2331112".split(",");
+var L="0001101,0011001,0010011,0111101,0100011,0110001,0101111,0111011,0110111,0001011".split(",");
+var G="0100111,0110011,0011011,0100001,0011101,0111001,0000101,0010001,0001001,0010111".split(",");
+var R="1110010,1100110,1101100,1000010,1011100,1001110,1010000,1000100,1001000,1110100".split(",");
+var PA="LLLLLL,LLGLGG,LLGGLG,LLGGGL,LGLLGG,LGGLLG,LGGGLL,LGLGLG,LGLGGL,LGGLGL".split(",");
+var $=function(i){return document.getElementById(i)};
+function bitsOf(p){var s="",b=1;for(var i=0;i<p.length;i++){s+=(b?"1":"0").repeat(+p[i]);b=1-b}return s}
+function c128(t){
+  var v=[104],sum=104;
+  for(var i=0;i<t.length;i++){var x=t.charCodeAt(i)-32;if(x<0||x>95)throw new Error("Code 128 يقبل الأحرف اللاتينية والأرقام والرموز فقط");v.push(x);sum+=x*(i+1)}
+  v.push(sum%103);v.push(106);
+  return v.map(function(n){return bitsOf(P[n])}).join("")
+}
+function e13(t){
+  if(!/^\d{12,13}$/.test(t))throw new Error("EAN-13 يتطلب 12 أو 13 رقمًا");
+  var d=t.slice(0,12).split("").map(Number),s=0;
+  d.forEach(function(n,i){s+=n*(i%2?3:1)});
+  var ck=(10-s%10)%10;
+  if(t.length==13&&+t[12]!==ck)throw new Error("رقم التحقق غير صحيح، الصحيح هو "+ck);
+  d.push(ck);
+  var par=PA[d[0]],b="101";
+  for(var i=1;i<7;i++)b+=(par[i-1]=="L"?L:G)[d[i]];
+  b+="01010";
+  for(i=7;i<13;i++)b+=R[d[i]];
+  return {bits:b+"101",text:d.join("")}
+}
+function draw(){
+  $("m").textContent="";
+  try{
+    var v=$("vl").value.trim(),ty=$("ty").value,bits,txt=v;
+    if(!v)throw new Error("أدخل قيمة الرمز");
+    if(ty=="e"){var r=e13(v);bits=r.bits;txt=r.text}else bits=c128(v);
+    var sc=Math.max(1,Math.min(4,+$("sc").value||2)),h=Math.max(40,Math.min(200,+$("ht").value||90));
+    var q=10*sc,w=Math.max(bits.length*sc+q*2,260),top=58,cv=$("cv");
+    cv.width=w;cv.height=top+h+34;
+    var x=cv.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,w,cv.height);
+    x.fillStyle="#000";x.textAlign="center";
+    x.font="bold 20px Tahoma,Arial";x.fillText($("nm").value,w/2,26);
+    if($("pr").value){x.font="16px Tahoma,Arial";x.fillText($("pr").value+" دج",w/2,48)}
+    var off=(w-bits.length*sc)/2;
+    for(var i=0;i<bits.length;i++)if(bits[i]=="1")x.fillRect(off+i*sc,top,sc,h);
+    x.font="16px monospace";x.fillText(ty=="e"?txt.replace(/^(\d)(\d{6})(\d{6})$/,"$1 $2 $3"):txt,w/2,top+h+22);
+  }catch(e){$("m").textContent=e.message}
+}
+var prods=[],cnt=0;
+try{prods=JSON.parse(localStorage.getItem("bc_p")||"[]");cnt=+localStorage.getItem("bc_c")||0}catch(e){}
+function store(){try{localStorage.setItem("bc_p",JSON.stringify(prods));localStorage.setItem("bc_c",cnt)}catch(e){}}
+function auto(){var n="20"+String(cnt+1).padStart(10,"0");$("ty").value="e";$("vl").value=n;draw()}
+function save(){
+  draw();if($("m").textContent)return;
+  var nm=$("nm").value.trim();if(!nm){$("m").textContent="أدخل اسم المنتج";return}
+  var vl=$("vl").value.trim(),i=prods.findIndex(function(p){return p.vl.slice(0,12)==vl.slice(0,12)});
+  if(i>=0&&prods[i].nm!=nm){$("m").textContent="هذا الرمز مستعمل لمنتج آخر: "+prods[i].nm;return}
+  var o={nm:nm,pr:$("pr").value,ty:$("ty").value,vl:vl};
+  if(i>=0)prods[i]=o;else prods.push(o);
+  if(/^20\d{10}/.test(vl))cnt=Math.max(cnt,+vl.slice(2,12));
+  store();render()
+}
+function render(){
+  var l=$("ls");l.textContent="";
+  if(!prods.length){l.textContent="لا توجد منتجات محفوظة بعد";return}
+  prods.forEach(function(p,i){
+    var d=document.createElement("div");d.className="it";
+    var s=document.createElement("span");s.textContent=p.nm+" - "+p.pr+" دج - "+p.vl;
+    var a=document.createElement("button");a.className="s";a.textContent="عرض";
+    a.onclick=function(){$("nm").value=p.nm;$("pr").value=p.pr;$("ty").value=p.ty;$("vl").value=p.vl;draw()};
+    var b=document.createElement("button");b.className="s";b.textContent="حذف";
+    b.onclick=function(){prods.splice(i,1);store();render()};
+    var w=document.createElement("span");w.append(a,b);d.append(s,w);l.append(d)
+  })
+}
+$("go").onclick=draw;$("au").onclick=auto;$("sv").onclick=save;
+render();
+async function dls(f,d){
+  try{var D=await window.claude.use("downloads");if(!D){$("m2").textContent="الحفظ غير متاح هنا";return}await D.save({filename:f,data:d})}
+  catch(e){if(!e||e.code!="declined")$("m2").textContent="تعذّر الحفظ"}
+}
+$("dl").onclick=function(){$("cv").toBlob(function(b){dls("barcode.png",b)},"image/png")};
+function paint(cv,p){
+  var bits,txt=p.vl;
+  if(p.ty=="e"){var r=e13(p.vl);bits=r.bits;txt=r.text}else bits=c128(p.vl);
+  var sc=2,h=80,w=bits.length*sc+40,top=52;
+  cv.width=w;cv.height=top+h+30;
+  var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,cv.height);x.fillStyle="#000";x.textAlign="center";
+  x.font="bold 17px Tahoma,Arial";x.fillText(p.nm,w/2,22,w-10);
+  if(p.pr){x.font="14px Tahoma,Arial";x.fillText(p.pr+" دج",w/2,42)}
+  for(var i=0;i<bits.length;i++)if(bits[i]=="1")x.fillRect(20+i*sc,top,sc,h);
+  x.font="14px monospace";x.fillText(txt,w/2,top+h+20)
+}
+function build(){
+  var s=$("sheet");s.textContent="";
+  if(!prods.length){$("m2").textContent="احفظ منتجًا واحدًا على الأقل";return}
+  $("m2").textContent="";
+  var n=Math.max(1,Math.min(50,+$("cp").value||1));
+  s.style.gridTemplateColumns="repeat("+$("co").value+",1fr)";
+  prods.forEach(function(p){for(var k=0;k<n;k++){var c=document.createElement("canvas");try{paint(c,p)}catch(e){break}s.append(c)}});
+  $("shc").hidden=false
+}
+$("sh").onclick=build;
+$("ps").onclick=function(){build();if(!prods.length)return;document.body.classList.add("ps");window.onafterprint=function(){document.body.classList.remove("ps")};window.print()};
+$("ex").onclick=function(){if(!prods.length){$("m2").textContent="القائمة فارغة";return}dls("products.json",JSON.stringify(prods,null,1))};
+$("imb").onclick=function(){$("im").click()};
+$("im").onchange=function(){
+  var f=this.files[0],inp=this;if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var a=JSON.parse(r.result),n=0;if(!Array.isArray(a))throw 0;
+      a.forEach(function(o){
+        if(o&&typeof o.nm=="string"&&typeof o.vl=="string"&&!prods.some(function(p){return p.vl.slice(0,12)==o.vl.slice(0,12)})){
+          prods.push({nm:o.nm,pr:String(o.pr||""),ty:o.ty=="c"?"c":"e",vl:o.vl});n++;
+          if(/^20\d{10}/.test(o.vl))cnt=Math.max(cnt,+o.vl.slice(2,12))
+        }
+      });
+      store();render();$("m2").textContent="تمت إضافة "+n+" منتج"
+    }catch(e){$("m2").textContent="الملف غير صالح"}
+    inp.value=""
+  };
+  r.readAsText(f)
+};
+draw();
+</script>
+</body>
+</html>
